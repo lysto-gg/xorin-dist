@@ -1229,6 +1229,31 @@ Button:disabled > .xorin-action-icon {
     padding-bottom: 0;
 }
 
+/* Feedback row 83: drag the box's top edge to let it grow taller. */
+/* On the border and above it, 1 px into the box: clicks in the box reach the text. */
+.chat-input-resize-handle {
+    position: absolute;
+    top: -8px;
+    left: 24px;
+    right: 24px;
+    height: 9px;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: resize-vertical;
+}
+
+.chat-input-resize-grip {
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.chat-input-resize-handle:hover .chat-input-resize-grip,
+.chat-input-resize-handle--active .chat-input-resize-grip {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
 .input-shell--focused {
     background-color: #303030;
     border-color: rgba(77, 136, 221, 0.55);
@@ -1538,6 +1563,7 @@ Button:disabled > .xorin-action-icon {
     flex-grow: 1;
     min-height: 0;
     padding: 12px;
+    overflow: hidden;
 }
 
 .memory-panel-description {
@@ -1546,14 +1572,28 @@ Button:disabled > .xorin-action-icon {
     margin-bottom: 10px;
 }
 
+/* Feedback row 71: long rules grew the field past the panel, and Save went
+   under the chat input. The field takes the room left and scrolls inside. */
 .memory-rules-field {
     flex-grow: 1;
-    min-height: 160px;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 80px;
 }
 
 .memory-rules-field .unity-text-field__input {
     white-space: normal;
     -unity-text-align: upper-left;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.memory-panel-description,
+.memory-panel-footer,
+.memory-rules-status {
+    flex-shrink: 0;
 }
 
 .memory-panel-footer {
@@ -1968,7 +2008,8 @@ Button:disabled > .xorin-action-icon {
     flex-wrap: wrap;
     flex-grow: 1;
     flex-shrink: 1;
-    align-items: baseline;
+    /* UI Toolkit has no 'baseline' (import warning, 2026-12). */
+    align-items: flex-start;
 }
 
 .request-parts-mark {

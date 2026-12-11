@@ -175,7 +175,16 @@ namespace Xorin.Editor.InputSystem
                 case "ctrl": case "control": name = "LeftCtrl"; break;
                 case "alt": name = "LeftAlt"; break;
             }
-            return Enum.TryParse(name, true, out parsed) && parsed != InputKey.None;
+            // Feedback #13: only a key's name. Enum.TryParse also takes numbers
+            // ("10" is Backslash; "300" and "-1" are no key, and KeyboardState
+            // writes them past its buffer, which can crash the Editor) and comma
+            // lists ("W,A" is Digit7, the two values joined).
+            if (name.Length == 0 || char.IsDigit(name[0])) // "_" leaves no name
+                return false;
+            foreach (char c in name)
+                if (!char.IsLetterOrDigit(c)) return false;
+            return Enum.TryParse(name, true, out parsed) && parsed != InputKey.None
+                && Enum.IsDefined(typeof(InputKey), parsed);
         }
     }
 }

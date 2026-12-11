@@ -63,6 +63,28 @@
     padding: 3px 5px 3px 10px;
 }
 
+.md-code-titles {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.md-code-file {
+    font-size: 11px;
+    color: #d4d4d4;
+    -unity-font-style: bold;
+    margin-right: 8px;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.md-code-scroll {
+    flex-shrink: 1;
+}
+
 .md-code-language {
     font-size: 11px;
     color: #999999;
