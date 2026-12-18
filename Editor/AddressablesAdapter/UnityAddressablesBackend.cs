@@ -41,7 +41,7 @@ namespace Xorin.Editor.AddressablesAdapter
 
     internal sealed class UnityAddressablesBackend : IAddressablesMutationBackend,
         IAddressablesValidationBackend, IAddressablesBuildBackend,
-        IAddressablesRuntimeSceneBackend
+        IAddressablesRuntimeSceneBackend, IAddressablesRestoreBackend
     {
         private const string UndoLabelPrefix = "Xorin: ";
         private const string CanonicalSettingsFolder = "Assets/AddressableAssetsData";
@@ -1654,7 +1654,10 @@ namespace Xorin.Editor.AddressablesAdapter
                 StringComparer.Ordinal);
             if (existing == null && settings.IsPersisted)
             {
-                affectedPaths.Add($"{settings.GroupFolder}/{request.Group}.asset");
+                // Addressables builds these folders with Path.GetDirectoryName:
+                // "Assets\AddressableAssetsData" on Windows.
+                string groupFolder = settings.GroupFolder.Replace('\\', '/');
+                affectedPaths.Add($"{groupFolder}/{request.Group}.asset");
                 IEnumerable<string> schemaTypes = request.SchemaPreset
                     == AddressablesSchemaPreset.PackedLocal
                     ? new[] { nameof(BundledAssetGroupSchema), nameof(ContentUpdateGroupSchema) }
@@ -1664,7 +1667,7 @@ namespace Xorin.Editor.AddressablesAdapter
                 foreach (string schemaType in schemaTypes)
                 {
                     affectedPaths.Add(
-                        $"{settings.GroupSchemaFolder}/{request.Group}_{schemaType}.asset");
+                        $"{settings.GroupSchemaFolder.Replace('\\', '/')}/{request.Group}_{schemaType}.asset");
                 }
             }
             plan.AffectedAssetPaths = affectedPaths
@@ -2084,6 +2087,28 @@ namespace Xorin.Editor.AddressablesAdapter
             if (asset == null) return;
             string path = AssetDatabase.GetAssetPath(asset);
             if (!string.IsNullOrEmpty(path)) paths.Add(path);
+        }
+
+        /// <summary>
+        /// Before Undo All imports restored files: each restored group drops its
+        /// cached hash (and the settings' with it), so the entry lookup cache is
+        /// rebuilt from the restored groups. Otherwise Addressables' duplicate
+        /// check, run as each group imports, could find a moved entry still
+        /// "in" its new group and remove it from the restored one.
+        /// </summary>
+        public void BeforeAssetsRestored(IReadOnlyList<string> assetPaths)
+        {
+            foreach (string path in assetPaths ?? Array.Empty<string>())
+            {
+                if (string.IsNullOrEmpty(path)) continue;
+                // The type check doesn't load the asset (a large texture or model).
+                Type type = AssetDatabase.GetMainAssetTypeAtPath(path);
+                if (type == null || !typeof(AddressableAssetGroup).IsAssignableFrom(type)) continue;
+                var group = AssetDatabase.LoadAssetAtPath<AddressableAssetGroup>(path);
+                if (group != null)
+                    group.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification,
+                        null, false, false);
+            }
         }
 
         private static void RegisterUndo(

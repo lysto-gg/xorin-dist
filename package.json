@@ -1,9 +1,10 @@
 {
   "name": "com.xorin.brain",
-  "version": "2.2.4",
+  "version": "2.2.5",
   "displayName": "Xorin - AI Co-Developer",
   "description": "AI co-developer for Unity powered by Lysto.",
   "unity": "2022.3",
+  "unityRelease": "62f1",
   "dependencies": {
     "com.unity.ugui": "1.0.0",
     "com.unity.nuget.newtonsoft-json": "3.2.1"

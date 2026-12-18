@@ -1664,6 +1664,44 @@ Button:disabled > .xorin-action-icon {
     white-space: normal;
 }
 
+/* The installed version, one quiet line at the end of Settings. */
+.settings-version-footer {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 2px;
+    margin-bottom: 8px;
+}
+
+.settings-version-footer > Label {
+    color: #999;
+    -unity-font-style: normal;
+}
+
+.settings-version-copy {
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0;
+    margin: 0 0 0 4px;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.45;
+}
+
+.settings-version-copied {
+    margin-left: 4px;
+    color: #999;
+}
+
+.settings-version-copy:hover,
+.settings-version-copy:focus {
+    background-color: rgba(168, 199, 250, 0.15);
+    opacity: 1;
+}
+
 /* ─── Chat History Panel ─── */
 .header-bar .chat-history-button--active {
     background-color: var(--unity-colors-button-background-hover);
